@@ -1,11 +1,38 @@
 import pandas as pd
 import numpy as np
 import random
+from pathlib import Path
 from datetime import datetime, timedelta
 
 # Set random seed for consistent data
 random.seed(42)
 np.random.seed(42)
+
+ROOT = Path(__file__).resolve().parent
+TWEETCLAW_CONTENT_PATH = ROOT / "data" / "tweetclaw_content.csv"
+
+
+def load_tweetclaw_content_data(path=TWEETCLAW_CONTENT_PATH):
+    """Load optional TweetClaw or Xquik content rows for the dashboard."""
+    if not path.exists():
+        return None
+
+    df = pd.read_csv(path)
+    required_columns = ["title", "platform", "views", "likes", "comments", "emotion", "emotion_score"]
+    missing_columns = [column for column in required_columns if column not in df.columns]
+    if missing_columns:
+        raise ValueError(f"Missing TweetClaw content columns: {', '.join(missing_columns)}")
+
+    cleaned = df[required_columns].copy()
+    cleaned["title"] = cleaned["title"].fillna("").astype(str).str.strip()
+    cleaned = cleaned[cleaned["title"] != ""]
+    for column in ["views", "likes", "comments", "emotion_score"]:
+        cleaned[column] = pd.to_numeric(cleaned[column], errors="coerce").fillna(0).astype(int)
+
+    if cleaned.empty:
+        return None
+
+    return cleaned.to_dict("records")
 
 def get_kpi_data():
     """Get KPI data"""
@@ -153,7 +180,11 @@ def get_content_data():
             'emotion_score': 85
         }
     ]
-    
+
+    tweetclaw_content = load_tweetclaw_content_data()
+    if tweetclaw_content:
+        return tweetclaw_content + content_performance
+
     return content_performance
 
 def get_emotion_data():
