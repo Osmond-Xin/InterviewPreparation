@@ -81,6 +81,22 @@ All data in this application is simulated for demonstration purposes. The mock d
 - Content performance statistics
 - Predictive analytics scenarios
 
+### TweetClaw or Xquik Content Imports
+
+Use the converter when you want reviewed X/Twitter export rows to appear in the
+content-performance views:
+
+```bash
+python scripts/tweetclaw_to_content_csv.py examples/tweetclaw-export.json data/tweetclaw_content.csv
+streamlit run app.py
+```
+
+The converter accepts CSV, JSON, JSONL, and NDJSON exports. It maps common
+TweetClaw or Xquik fields into the dashboard's `title`, `platform`, `views`,
+`likes`, `comments`, `emotion`, and `emotion_score` columns. Blank text rows are
+skipped, missing engagement metrics default to 0, and invalid sentiment values
+fall back to `Neutral`.
+
 ## Key Technologies
 
 - **Streamlit**: Web application framework
